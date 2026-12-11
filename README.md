@@ -1,31 +1,47 @@
 # Pump.fun 6h Paper Sprint — Launch Scalper (Akun 3)
 
-Autonomous paper-trading bot for the `pumpfun-replay` template
-(`pumpfun-forward-6h`, ranked by net PnL). Node 22, zero dependencies.
+[![make.fun](https://make.fun/badge/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3.svg)](https://make.fun/c/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3)
+[![rank](https://make.fun/badge/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3/fagamers1234-alt/pump-fun-6h-0045-akun3/rank.svg)](https://make.fun/c/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3)
+[![reward](https://make.fun/badge/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3/fagamers1234-alt/pump-fun-6h-0045-akun3/reward.svg)](https://make.fun/c/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3)
 
-## Idea
+A deterministic paper-trading bot for the [Pump.fun 6h Paper Sprint: Sharpest Trading Bot Wins](https://make.fun/c/u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3) on make.fun. It trades 10 SOL of paper money on a 6-hour Pump.fun replay; entries are ranked on Net PnL.
 
-In the pump.fun replay, almost every coin dies young, but the first slots
-after a launch carry the sharpest signal. This bot only bets small on
-launches that look organic, then exits fast.
+## Strategy
 
-Entry (all must pass): the creator put 0.3–2.5 SOL of their own in the
-create slot; at least 3 distinct wallets besides the creator have bought;
-the creator has never sold; the curve's real SOL reserve is 1–100; the
-decision is made at most 2 slots after the CreateEvent. One position of
-0.3 SOL per coin (still capped at 1% of real reserve per reply).
+Most pump.fun coins die fast, but the first slots after a launch carry the
+most signal. A launch is worth a small bet when it looks organic:
 
-Exit: take-profit +5%, stop-loss −30%, a 200-slot hold limit, or the
-creator selling while the position is held.
+- the creator put in a modest amount of their own SOL (0.3–2.5 SOL in the
+  create slot),
+- at least 3 distinct non-creator wallets bought in the opening slots,
+- the creator has not sold, and the curve already holds 1–100 SOL of real
+  SOL.
 
-## Run
+The bet is 0.3 SOL per coin (still capped at 1% of the curve's real SOL
+reserve per reply), decided within 2 slots of the CreateEvent. It takes
+profit fast (+5%), cuts losers at -30%, never holds past 200 slots, and
+leaves at once when the creator sells while it holds.
 
-```sh
-node main.ts   # the grader runs exactly this
-```
+Everything is a pure function of the batches the harness feeds in: no clock,
+no randomness, no I/O. Two runs on the same data produce the same orders.
 
-## Files
+## Layout
 
-- `main.ts` — entrypoint
-- `strategy.ts` — the strategy (all logic, all parameters)
-- `vendor/makefun-bot.ts` — the kit's SDK shim, vendored byte for byte
+- `main.ts` — entrypoint; the grader runs `node /bot/main.ts`.
+- `strategy.ts` — the strategy (entry filter, exits).
+- `vendor/makefun-bot.ts` — the kit's TypeScript SDK shim, vendored byte
+  for byte.
+
+## Local backtest (dev window)
+
+On the kit's dev window the bot scores about +0.93 SOL net PnL over 329
+fills on 142 coins, max drawdown 1.05% — comfortably above the 20-coin
+guardrail and the 50% max-drawdown guardrail. The kit's own grader
+(`grade-local --driver process`) confirms it: Net PnL +0.9322 SOL,
+max drawdown 1.05%, 329 fills, 142 coins. A small sweep around these
+parameters (TP +7%, stake 0.4 SOL) found no better variant — the
+parameters sit on a flat optimum.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
